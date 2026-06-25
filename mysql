@@ -1,0 +1,184 @@
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(20) UNIQUE NOT NULL,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    phone VARCHAR(20) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    profile_photo VARCHAR(255) NULL,
+    status ENUM('active', 'inactive', 'suspended') DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_login TIMESTAMP NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS remember_tokens (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(20) NOT NULL,
+    token VARCHAR(64) UNIQUE NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE INDEX IF NOT EXISTS idx_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_phone ON users(phone);
+CREATE INDEX IF NOT EXISTS idx_user_id ON users(user_id);
+CREATE INDEX IF NOT EXISTS idx_token ON remember_tokens(token);
+
+CREATE TABLE IF NOT EXISTS chat_conversations (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user1_id INT NOT NULL,
+    user2_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_user1 (user1_id),
+    INDEX idx_user2 (user2_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    conversation_id INT NOT NULL,
+    sender_id INT NOT NULL,
+    message TEXT,
+    is_read TINYINT(1) DEFAULT 0,
+    read_at TIMESTAMP NULL DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_conv (conversation_id),
+    INDEX idx_sender (sender_id),
+    INDEX idx_read (is_read, read_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS chat_attachments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    message_id INT NOT NULL,
+    file_path VARCHAR(500) NOT NULL,
+    original_name VARCHAR(255) NOT NULL,
+    mime_type VARCHAR(100) NOT NULL,
+    file_size INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_msg (message_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS chat_message_mentions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    message_id INT NOT NULL,
+    mentioned_user_id INT NULL,
+    raw_tag VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_msg (message_id),
+    INDEX idx_mentioned (mentioned_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS aadhaar (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    aadhaar_number VARCHAR(20) NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
+    date_of_birth DATE NULL,
+    gender VARCHAR(20) NULL,
+    file_path VARCHAR(500) NULL,
+    document_name VARCHAR(255) NULL,
+    status ENUM('pending','verified','rejected') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_user_aadhaar (user_id, aadhaar_number)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pan_cards (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    pan_number VARCHAR(10) NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
+    father_name VARCHAR(255) NULL,
+    date_of_birth DATE NULL,
+    document_path VARCHAR(500) NULL,
+    status ENUM('pending','verified','rejected') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_user_pan (user_id, pan_number)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS passport (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    passport_number VARCHAR(20) NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
+    nationality VARCHAR(100) NULL,
+    date_of_birth DATE NULL,
+    issue_date DATE NULL,
+    expiry_date DATE NULL,
+    file_path VARCHAR(500) NULL,
+    document_name VARCHAR(255) NULL,
+    ocr_data TEXT NULL,
+    status ENUM('pending','verified','rejected') DEFAULT 'verified',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_user_passport (user_id, passport_number)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS driving_license (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    license_number VARCHAR(50) NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
+    date_of_birth DATE NULL,
+    blood_group VARCHAR(10) NULL,
+    father_name VARCHAR(255) NULL,
+    address VARCHAR(500) NULL,
+    license_type VARCHAR(100) NULL,
+    vehicle_classes VARCHAR(255) NULL,
+    date_of_issue DATE NULL,
+    date_of_expiry DATE NULL,
+    issuing_authority VARCHAR(255) NULL,
+    rto_office VARCHAR(255) NULL,
+    file_path VARCHAR(500) NULL,
+    document_name VARCHAR(255) NULL,
+    status ENUM('pending','verified','rejected','expired') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_user_license (user_id, license_number)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS voter_id (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    voter_number VARCHAR(50) NULL,
+    epic_number VARCHAR(50) NULL,
+    full_name VARCHAR(255) NOT NULL,
+    date_of_birth DATE NULL,
+    gender VARCHAR(20) NULL,
+    father_name VARCHAR(255) NULL,
+    mother_name VARCHAR(255) NULL,
+    address VARCHAR(500) NULL,
+    constituency VARCHAR(255) NULL,
+    assembly_constituency VARCHAR(255) NULL,
+    part_number VARCHAR(50) NULL,
+    serial_number VARCHAR(50) NULL,
+    date_of_issue DATE NULL,
+    issuing_authority VARCHAR(255) NULL,
+    file_path VARCHAR(500) NULL,
+    document_name VARCHAR(255) NULL,
+    status ENUM('pending','verified','rejected') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS emails (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    recipient VARCHAR(255) NOT NULL,
+    subject VARCHAR(255) NOT NULL,
+    body TEXT NULL,
+    status ENUM('sent','failed','queued') DEFAULT 'sent',
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS documents (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    document_name VARCHAR(255) NOT NULL,
+    status ENUM('pending','verified','rejected') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
